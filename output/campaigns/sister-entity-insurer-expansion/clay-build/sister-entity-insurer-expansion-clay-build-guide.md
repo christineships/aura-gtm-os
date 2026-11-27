@@ -410,7 +410,7 @@ Only if you want to rescue `unclear` rows automatically. Add a **Claygent** colu
 
 ## Part 7. Signal 2: who provides its rescue today?
 
-**Why:** this is the **router** that picks the first half of the cell (spec section 4, Signal 2, and section 5, axis 1): does the company already have Rescue.co for roadside, its own motor rescue program, or nothing? It also captures the program's own name, because the email says it ("You already have {{existing_rescue_program}} on the motor side").
+**Why:** this is the **router** that picks the first half of the cell (spec section 4, Signal 2, and section 5, axis 1): does the company already have Rescue.co for roadside, its own motor rescue program or a public assistance channel (helpline, rescue desk, value-added perk), or nothing? It also captures the program's own name, because the email says it ("You already have {{existing_rescue_program}} on the motor side").
 
 ### 7.1 `Provider (AI)`: Use AI
 
@@ -418,10 +418,11 @@ Only if you want to rescue `unclear` rows automatically. Add a **Claygent** colu
 2. Prompt:
    > *You are checking which emergency or rescue provider a Kenyan insurer or bank already uses. Company: {{Company Name}}. About text: {{Description}}. Website text: {{Site Text}}.*
    >
-   > *Task, using only the text above and no outside knowledge: (1) if Rescue.co or Flare is named as a roadside or rescue partner, answer rescue_co_roadside; (2) if the company has its own motor or general rescue or assistance program under its own name, and it is not Rescue.co, answer internal_motor_only; (3) if no emergency, rescue or assistance partner is mentioned anywhere in the text, answer none_detected. If the text is empty or too thin to decide, answer unclear. Do not answer none_detected just because the text is empty.*
+   > *Task, using only the text above and no outside knowledge: (1) if Rescue.co or Flare is named as a roadside or rescue partner, answer rescue_co_roadside; (2) if the company has its own motor or general rescue or assistance program under its own name, and it is not Rescue.co, answer internal_motor_only; also answer internal_motor_only if the text shows a public customer assistance channel with no outside provider named: a 24/7 emergency helpline, a roadside or medical rescue desk, or a bancassurance or cardholder value-added perk; (3) if no emergency, rescue or assistance partner or channel is mentioned anywhere in the text, answer none_detected. If the text is empty or too thin to decide, answer unclear. Do not answer none_detected just because the text is empty.*
 3. Output format: **JSON**, with exactly these fields:
    - `provider`: text, must be one of `rescue_co_roadside`, `internal_motor_only`, `none_detected`, `unclear`
-   - `program_name`: text (the program's own name, written as the site writes it, for example Rescue.co or Flare for the first answer; blank for `none_detected` and `unclear`)
+   - `channel_type`: text, must be one of `helpline`, `rescue_desk`, `value_added_perk`, `none` (the kind of public channel found; `none` when only Rescue.co or Flare is named, or for `none_detected` and `unclear`)
+   - `program_name`: text (the program or channel's own name, written as the site writes it, for example Rescue.co or Flare for the first answer; blank for `none_detected` and `unclear`)
    - `evidence`: text (a short quote from the text above; blank for `none_detected`)
 4. **Run condition:** `{{Pass}} === true`
 5. Run on **2 or 3 rows you can judge yourself**: one company you know has its own motor rescue, one you know uses Rescue.co if you have one, and one with thin website text (it must say `unclear`, not `none_detected`). Read the answer **and** the evidence. Fix the prompt and re-run the same rows if any answer is wrong. Then run the rest.
@@ -434,6 +435,7 @@ Only if you want to rescue `unclear` rows automatically. Add a **Claygent** colu
 |---|---|---|
 | `Provider` | The provider answer from the AI column, or blank if empty | `{{Provider (AI)}}?.provider \|\| ""` |
 | `Rescue Program` | The program's own name from the AI column | `{{Provider (AI)}}?.program_name \|\| ""` |
+| `Channel Type` | The channel type from the AI column | `{{Provider (AI)}}?.channel_type \|\| ""` |
 | `Provider Evidence` | The evidence quote from the AI column | `{{Provider (AI)}}?.evidence \|\| ""` |
 
 > `Rescue Program` is the `{{existing_rescue_program}}` variable in the spec. It is only used when `Provider` is `rescue_co_roadside` or `internal_motor_only`.
