@@ -1,6 +1,6 @@
 # AURA Kenya: Week 3 Inbound Workflow Plan
 
-**Status:** DRAFT for owner review, 2026-11-27. Nothing here has been built in HubSpot or Clay, and nothing is sent to anyone.
+**Status:** DRAFT plan of 2026-11-27. On 2026-11-28 the owner built and verified the HubSpot part live (properties, KES, 6-stage pipeline, segment, form, Workflow 1). Clay, Workflow 2 and the reports were not reported as built. What is live is recorded in `context/docs/gtm-system.md` (Inbound Demo Request Path) and `work-log/2026-W48.md`. Where they differ, the live setup wins.
 **Scope:** every inbound demo request (form fill) from the AURA Kenya website, from submission to a qualified deal.
 **Sources:** `CLAUDE.md`, `context/icp/icp.md`, `context/icp/personas.md`, `context/messaging/facts.md`, `context/docs/research/company.md`, `competitors.md`, `customers.md`, and the W1 spec at `output/campaigns/sister-entity-insurer-expansion/workflow-spec.md` (partner handling, Kenya-office rule, broker exclusion).
 

@@ -94,6 +94,44 @@
 
 ---
 
+## Inbound Demo Request Path (HubSpot, live)
+
+> Built and verified live in HubSpot on 2026-11-28 (owner-reported; see `work-log/2026-W48.md`). Plan: `output/inbound/aura-inbound-plan.md`. This path runs alongside the outbound system above. Outbound replies that book a demo (node **3B**) and website demo requests both end up in HubSpot.
+
+### What is live
+
+| Component | Live setup |
+|---|---|
+| Contact properties | `ICP fit` (dropdown: `Meets criteria`, `Doesn't meet criteria`, `Needs review`) and `ICP reason` (text). |
+| Currency | `KES` (Kenyan Shilling) is the default currency. |
+| Deal pipeline | `AURA Kenya Inbound`, 6 stages: `New SQL` 10%, `Discovery Scheduled` 25%, `Proposal Sent` 50%, `Negotiation` 75%, `Closed Won` 100%, `Closed Lost` 0%. Probabilities are defaults, not researched figures. |
+| Segment | `Needs review: inbound ICP`, an active contact segment. |
+| Form | `AURA Kenya Demo Request`, published. |
+| Workflow | `Workflow 1: Demo request -> MQL` (contact-based). |
+
+### Workflow 1: Demo request -> MQL
+
+- **Trigger:** contact submits the `AURA Kenya Demo Request` form **and** `Lifecycle stage = Lead`.
+- **Branch on ICP qualification criteria:**
+  - **Qualifying (`ICP fit` = `Meets criteria`):** set `Lifecycle stage = Marketing qualified lead`, rotate the record to owner `Christine Kariuki`, create a `Call` task due in 1 business day.
+  - **Disqualifying:** set `Lead status = Unqualified`. `Lifecycle stage` stays `Lead`. No owner, no task.
+
+### Verified results (test records)
+
+| Test record | Result |
+|---|---|
+| Qualifying: `Christine Wan...` at `ke.cicinsuranceg...` | Moved to MQL, assigned to `Christine Kariuki`, `Call` task created. |
+| Non-qualifying: `Christine Mur...` at `christine.m.kariuk...` | Marked `Unqualified`, no owner assigned. |
+
+### Not yet documented as built
+
+- Workflow 2 (`SQL -> Deal`), the Clay inbound table and HubSpot write-back, the three reports, and the 4-business-hour call SLA from the plan. The live task is due in 1 business day.
+- The `Needs review` branch (existing partners, blank country or headcount). The segment exists but no workflow branch was reported for it.
+- Deal values per size tier are still unset (the plan's KES figures are INFERRED placeholders; AURA publishes no price).
+- Node **3C** above lists enterprise stages (`Meeting Booked` to `Live Partner`). The live inbound pipeline uses the 6 stages in the table. Reconcile later.
+
+---
+
 ## Four-Pillar Architecture Audit (Slide 10 Checklist)
 
 | Pillar | How AURA Kenya's GTM System Satisfies It |
