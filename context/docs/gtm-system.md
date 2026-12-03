@@ -1,8 +1,22 @@
 # End-to-End Outbound GTM System: AURA Kenya
 
-> Designed from `context/icp/icp.md`, `context/icp/personas.md`, `context/icp/signal-matrix.md`, and `context/docs/research/`. Modelled on the Reliance HMO end-to-end architecture and verified against the four GTM system pillars. Checked 2026-11-13.
+> Designed from `context/icp/icp.md`, `context/icp/personas.md`, `context/icp/signal-matrix.md`, and `context/docs/research/`. Modelled on the Reliance HMO end-to-end architecture and verified against the four GTM system pillars. Updated 2026-12-03 to match the live build (see "Live stack" below).
 
 > **Miro board:** [AURA GTM System](https://miro.com/app/board/uXjVEL4OVIA=/) (editable flowchart of this system; source spec in `diagrams/aura-gtm-system.json`).
+
+---
+
+## Live stack (2026-12-03)
+
+| Layer | Status | What exists |
+|---|---|---|
+| Context OS | Live | GitHub repo: `CLAUDE.md`, `.claude/skills/`, `context/`, `output/`, `work-log/`, `weekly-priorities/`. Notion is a read-only mirror. |
+| Clay, outbound | Built and run on a test list | Workbook `V1 - AURA - Multi-Line Insurers & Bancassurance`: 4 tables (`Exclusions`, `Licensed List`, `Companies`, `People`), `C1` to `C12` routing, `e1l1` and `dm1` copy variables, `Write to Audiences` workflow. Funnel `78 -> 25 -> 7 -> 28 -> 10`. Usage: 6.7 Data Credits (7 rounded), 57 Actions. Sequencer push was built but not run. |
+| Clay, inbound | Live, Auto-run on | Table `Demo Form: ICP Fit Check` (columns below). |
+| HubSpot | Live | `ICP fit` and `ICP reason` properties, `KES`, `AURA Kenya Inbound` pipeline, `Needs review: inbound ICP` segment, `AURA Kenya Demo Request` form, `Workflow 1: Demo request -> MQL`. |
+| n8n | Drafted, not imported or tested | `n8n/aura-replies.json` (reply routing). `n8n-mcp` is configured in docs-only mode and needs Node.js to start. |
+
+Tools named in the node tables below that are not in this list (Smartlead, Instantly, HeyReach, Apollo, Prospeo, LeadMagic, ZeroBounce, Expandi) are planned or illustrative. None is documented as live. Real funnel and usage figures are in `work-log/2026-W47.md`; this week's tracking is in `work-log/2026-W49.md`.
 
 ---
 
@@ -65,7 +79,7 @@
 [3C CRM Pipeline (HubSpot): Meeting Booked -> API/Staging Scoping -> Pilot Proposal -> Live Partner]
         │
         ▼
-[3D Weekly Feedback Loop (Friday Review -> Updates 1A Context OS & work-log/2026-W46.md)]
+[3D Weekly Feedback Loop (Friday Review -> Updates 1A Context OS & current work-log, e.g. work-log/2026-W49.md)]
 ```
 
 ---
@@ -74,8 +88,8 @@
 
 | Step | Stage Name | What Happens | Tool(s) | Decision & Where Each Answer Leads |
 |---|---|---|---|---|
-| **1A** | **Context OS** | Reads `CLAUDE.md`, `icp.md`, `personas.md`, `signal-matrix.md`, and `voice.md` to enforce Kenya ICP rules, compliance caveats (no guaranteed response times), and zero-em-dash style. | **GitHub + Claude Code / VS Code (`CLAUDE.md`)** | Feeds approved segments, persona titles, and message angles into **1B** and **2H**. |
-| **1B** | **Buying Signals** | Always-on monitors detect priority triggers: **S1** (sister-entity expansion after motor rescue), **S2** (rider/fleet road safety pressure), **S3** (Rescue.co roadside-only overlap), **S4** (new Product/Claims/VAS/Ops/HR leader in 90-180 days), plus compound triggers **S7** (post-922 security/roadside gap) and **S8** (heavy rains). | **Crawl4AI (`tools/crawl4ai`), Apify, n8n (`tools/n8n`), Clay** | Detected signal + company domain passes to **1C** (or directly to **1D** if account is already known). |
+| **1A** | **Context OS** | Reads `CLAUDE.md`, `icp.md`, `personas.md`, `signal-matrix.md`, and `context/brand-kit/brand.md` to enforce Kenya ICP rules, compliance caveats (no guaranteed response times), and zero-em-dash style. | **GitHub + Claude Code / VS Code (`CLAUDE.md`)** | Feeds approved segments, persona titles, and message angles into **1B** and **2H**. |
+| **1B** | **Buying Signals** | Always-on monitors detect priority triggers: **S1** (sister-entity expansion after motor rescue), **S2** (rider/fleet road safety pressure), **S3** (Rescue.co roadside-only overlap), **S4** (new Product/Claims/VAS/Ops/HR leader in 90-180 days), plus compound triggers **S7** (post-922 security/roadside gap) and **S8** (heavy rains). | **Crawl4AI (`tools/crawl4ai`), Apify, n8n (`n8n/`, drafted), Clay** | Detected signal + company domain passes to **1C** (or directly to **1D** if account is already known). |
 | **1C** | **Find Companies** | Pulls net-new Kenyan lookalike accounts matching Tier 1A (IRA-licensed insurers, CBK-licensed banks), Tier 1B (delivery, ride-hailing, logistics, fleet apps), and Tier 2 (mid-to-large corporates). | **Clay ("Find Companies") + Apify / Kenyan Directories** | Raw company list passes to **1D** for firmographic and technographic enrichment. |
 | **1D** | **Enrich Company** | Enriches Kenya headcount, urban presence (Nairobi/Mombasa/40+ towns), mobile app availability, existing rescue/roadside partners, and PSRA/compliance context. | **Clay Enrich + Crawl4AI (`tools/crawl4ai`)** | Enriched account record moves to decision gate **1E**. |
 | **1E** | **ICP Fit Check** | Evaluates enriched company against `icp.md` criteria (enterprise/mid-to-large B2B2C base, urban coverage fit, non-SMB, non-D2C, non-unlicensed vendor). | **Clay Formula / AI Gate** | **Yes:** Proceed to **1F**. **No:** Drop and tag exclusion reason in Clay (`Not a Fit`). |
@@ -88,15 +102,15 @@
 | **2G** | **CRM Deduplication Check** | Queries CRM to check if the account or contact is already an active AURA partner (e.g., Old Mutual, SanlamAllianz, ICEA Lion, Uber, Glovo, Greenwheels), open deal, or suppressed contact. | **HubSpot CRM Lookup via Clay** | **Yes (Already in CRM/Active):** Exclude/suppress to prevent channel conflict. **No (Net-New / Unserved Sister Entity):** Proceed to **2H**. |
 | **2H** | **Personalise Opener** | AI agent reads the exact signal (**1B**), angle (**2A/2B/2C**), and persona role (**2D**) to generate a concise, compliant opening line (no unverified ROI claims or guaranteed response times). | **Claygent (LLM Enrichment in Clay)** | Populates custom fields (`opener`, `signal_ref`, `angle_tag`) and pushes lead to **3A**. |
 | **3A** | **Outbound Sequence** | Executes coordinated 3-to-4-touch sequence over 10 business days tailored by persona (Champion = operational visibility & claims audit trail; CFO/MD = predictable per-user economics; Legal/CTO = PSRA compliance & API ease). | **Smartlead / Instantly (Email) + HeyReach (LinkedIn)** | Sends outreach and streams all replies/bounces to **3B**. |
-| **3B** | **Reply Handling** | Automatically classifies reply intent and triggers the exact next action without manual triage lag. | **n8n (`tools/n8n`) + LLM Classifier + Slack** | **Interested:** Create deal in HubSpot (**3C**) + instant Slack alert to Kenya BD. **Future Renewal/Budget:** Create HubSpot task 60 days prior + re-queue at **1B**. **Wrong Person:** Extract referred name and loop back to **2D**. **Unsubscribe:** Suppress across HubSpot, Smartlead, and Clay. **No Reply:** 60-day cool-down, then re-enter **1B** on next signal. |
-| **3C** | **CRM Pipeline** | Tracks enterprise B2B2C deal progression: `Meeting Booked` -> `Discovery & Use-Case Scoping` -> `Aura Panic API / Staging Sandbox Review` -> `Commercial & Legal Sign-Off` -> `Live Partner`. | **HubSpot CRM** | Logs win/loss reasons, actual deal cycle length, and persona engagement for **3D**. |
-| **3D** | **Weekly Feedback Loop** | Every Friday, exports reply rates, meeting rates, objection patterns, and win/loss data by signal (`S1-S8`), segment (`Tier 1A/1B/2`), and persona (`Champion/EB/Influencer`) back into the Context OS. | **n8n + Google Sheets / Notion + GitHub (`work-log/2026-W46.md`, `icp.md`, `personas.md`, `signal-matrix.md`)** | Updates signal weights, adds real Kenyan buyer quotes to `personas.md`, resolves Open Questions in `icp.md`, and updates **1A Context OS** for Monday's run. |
+| **3B** | **Reply Handling** | Automatically classifies reply intent and triggers the exact next action without manual triage lag. | **n8n (`n8n/aura-replies.json`, drafted, not tested) + Slack**. The built draft uses a keyword classifier, not an LLM. | **Interested:** Create deal in HubSpot (**3C**) + instant Slack alert to Kenya BD. **Future Renewal/Budget:** Create HubSpot task 60 days prior + re-queue at **1B**. **Wrong Person:** Extract referred name and loop back to **2D**. **Unsubscribe:** Suppress across HubSpot, Smartlead, and Clay. **No Reply:** 60-day cool-down, then re-enter **1B** on next signal. |
+| **3C** | **CRM Pipeline** | Planned enterprise stages (not live; the live inbound pipeline is in the next section). Tracks enterprise B2B2C deal progression: `Meeting Booked` -> `Discovery & Use-Case Scoping` -> `Aura Panic API / Staging Sandbox Review` -> `Commercial & Legal Sign-Off` -> `Live Partner`. | **HubSpot CRM** | Logs win/loss reasons, actual deal cycle length, and persona engagement for **3D**. |
+| **3D** | **Weekly Feedback Loop** | Every Friday, exports reply rates, meeting rates, objection patterns, and win/loss data by signal (`S1-S8`), segment (`Tier 1A/1B/2`), and persona (`Champion/EB/Influencer`) back into the Context OS. | **n8n + Google Sheets / Notion + GitHub (the current week's `work-log/`, for example `work-log/2026-W49.md`; `icp.md`, `personas.md`, `signal-matrix.md`)** | Updates signal weights, adds real Kenyan buyer quotes to `personas.md`, resolves Open Questions in `icp.md`, and updates **1A Context OS** for Monday's run. Not built yet. |
 
 ---
 
 ## Inbound Demo Request Path (HubSpot, live)
 
-> Built and verified live in HubSpot on 2026-11-28 (owner-reported; see `work-log/2026-W48.md`). Plan: `output/inbound/aura-inbound-plan.md`. This path runs alongside the outbound system above. Outbound replies that book a demo (node **3B**) and website demo requests both end up in HubSpot.
+> Built and verified live (owner-reported; see `work-log/2026-W48.md`). Plan: `output/inbound/aura-inbound-plan.md`. This path runs alongside the outbound system above. Outbound replies that book a demo (node **3B**) and website demo requests both end up in HubSpot.
 
 ### What is live
 
@@ -108,27 +122,40 @@
 | Segment | `Needs review: inbound ICP`, an active contact segment. |
 | Form | `AURA Kenya Demo Request`, published. |
 | Workflow | `Workflow 1: Demo request -> MQL` (contact-based). |
+| Clay table | `Demo Form: ICP Fit Check`, Auto-run on. |
+
+### Qualification gate: Clay table `Demo Form: ICP Fit Check`
+
+Exact column headers, in order: `Webhook`, `Email`, `Hubspot Record ID`, `Company Domain`, `Enrich company`, `Name`, `Employee Count`, `Industry`, `Country`, `ICP Fit`, `ICP Reason`, `HubSpot: Update Object`.
+
+- HubSpot sends `hs_object_id` and `email` to the table's webhook. Clay enriches the company, sets `ICP Fit` and `ICP Reason`, and `HubSpot: Update Object` writes both back to the contact (verified green).
+- `ICP Fit` accepts ISO country codes (`KE`, `NG`, `GH`).
+- The live tests are consistent with the plan's rule: Kenya, 51 to 5,000 employees (the same band as the outbound filters). The exact `ICP Fit` formula is in Clay, not in this repo.
 
 ### Workflow 1: Demo request -> MQL
 
-- **Trigger:** contact submits the `AURA Kenya Demo Request` form **and** `Lifecycle stage = Lead`.
-- **Branch on ICP qualification criteria:**
-  - **Qualifying (`ICP fit` = `Meets criteria`):** set `Lifecycle stage = Marketing qualified lead`, rotate the record to owner `Christine Kariuki`, create a `Call` task due in 1 business day.
-  - **Disqualifying:** set `Lead status = Unqualified`. `Lifecycle stage` stays `Lead`. No owner, no task.
+1. Trigger: contact submits the `AURA Kenya Demo Request` form and `Lifecycle stage = Lead`.
+2. `Send a webhook` to Clay with the `hs_object_id` and `email` tokens.
+3. `Delay` up to 10 minutes, until `ICP fit` is known.
+4. 3-way branch on `ICP fit`:
+   - `Meets criteria`: `Lifecycle stage = Marketing qualified lead`, owner assigned (`Christine Kariuki`), `Call` task due in 1 business day.
+   - `Needs review`: review task.
+   - `None met`: `Lead status = Unqualified`. Lifecycle stage stays `Lead`.
 
-### Verified results (test records)
+### Verified results (live tests)
 
-| Test record | Result |
-|---|---|
-| Qualifying: `Christine Wan...` at `ke.cicinsuranceg...` | Moved to MQL, assigned to `Christine Kariuki`, `Call` task created. |
-| Non-qualifying: `Christine Mur...` at `christine.m.kariuk...` | Marked `Unqualified`, no owner assigned. |
+| Test company | Data | Result |
+|---|---|---|
+| `KCB Bank Group` | 6,884 employees, `KE` | `Doesn't meet criteria` in Clay, `Unqualified` in HubSpot. |
+| `AAR Insurance` | 785 employees, `Insurance`, `KE` | `Meets criteria`, `Marketing Qualified Lead`, owner assigned, call task created. |
 
 ### Not yet documented as built
 
-- Workflow 2 (`SQL -> Deal`), the Clay inbound table and HubSpot write-back, the three reports, and the 4-business-hour call SLA from the plan. The live task is due in 1 business day.
-- The `Needs review` branch (existing partners, blank country or headcount). The segment exists but no workflow branch was reported for it.
+- Workflow 2 (`SQL -> Deal`), the three reports, and the 4-business-hour call SLA from the plan. The live task is due in 1 business day.
 - Deal values per size tier are still unset (the plan's KES figures are INFERRED placeholders; AURA publishes no price).
-- Node **3C** above lists enterprise stages (`Meeting Booked` to `Live Partner`). The live inbound pipeline uses the 6 stages in the table. Reconcile later.
+- Test records from the earlier checks may still be in HubSpot (plan step 12 says delete them before real traffic).
+- Node **3C** above lists enterprise stages (`Meeting Booked` to `Live Partner`). The live inbound pipeline uses the 6 stages in the table, so the two are not yet reconciled.
+- Existing-partner and broker handling from the plan (`Partner Match`, `Is Broker?`) is not among the live column headers. Owner to confirm whether `ICP Fit` covers it.
 
 ---
 

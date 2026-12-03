@@ -1,0 +1,379 @@
+{
+  "name": "AURA replies",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aura-reply",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "aura-reply",
+      "notes": "Receives the POST with first_name, email, company and reply.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst reply = String(body.reply || '');\nconst text = reply.toLowerCase();\n\nconst unsubscribeWords = ['unsubscribe', 'remove', 'stop', 'not interested', 'opt out'];\nconst interestedWords = ['demo', 'pricing', 'price', 'call', 'send', 'book'];\n\nlet category = 'other';\nlet route = 'review';\nlet reasons = 'No unsubscribe or interested word found, needs a human look';\n\nconst unsub = unsubscribeWords.filter(w => text.includes(w));\nconst interested = interestedWords.filter(w => text.includes(w));\n\nif (unsub.length > 0) {\n  category = 'unsubscribe';\n  route = 'unsubscribe';\n  reasons = 'Matched unsubscribe word: ' + unsub.join(', ');\n} else if (interested.length > 0) {\n  category = 'interested';\n  route = 'interested';\n  reasons = 'Matched interested word: ' + interested.join(', ');\n}\n\nreturn [{\n  json: {\n    first_name: body.first_name || '',\n    email: body.email || '',\n    company: body.company || '',\n    reply,\n    category,\n    route,\n    reasons,\n  },\n}];"
+      },
+      "id": "classify",
+      "name": "Classify reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        0
+      ],
+      "notes": "Keyword rules: unsubscribe words first, then interested words, else review. Sets category, route and reasons.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r-interested",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "interested",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "interested"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r-unsubscribe",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "unsubscribe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unsubscribe"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r-review",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "route",
+      "name": "Route",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        0
+      ],
+      "notes": "Splits by route into interested, unsubscribe and review outputs.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Interested"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ $json.first_name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "reply": "={{ $json.reply }}",
+            "category": "={{ $json.category }}",
+            "route": "={{ $json.route }}",
+            "reasons": "={{ $json.reasons }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "sheet-interested",
+      "name": "Interested tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        -150
+      ],
+      "notes": "Appends the row to the Interested tab, columns mapped explicitly.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Suppression"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ $json.first_name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "reply": "={{ $json.reply }}",
+            "category": "={{ $json.category }}",
+            "route": "={{ $json.route }}",
+            "reasons": "={{ $json.reasons }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "sheet-suppression",
+      "name": "Suppression tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        0
+      ],
+      "notes": "Appends the row to the Suppression tab, columns mapped explicitly.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Review"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ $json.first_name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "reply": "={{ $json.reply }}",
+            "category": "={{ $json.category }}",
+            "route": "={{ $json.route }}",
+            "reasons": "={{ $json.reasons }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "sheet-review",
+      "name": "Review tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        150
+      ],
+      "notes": "Appends the row to the Review tab, columns mapped explicitly.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "PASTE_YOUR_SLACK_WEBHOOK_URL_HERE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: \"Interested reply from \" + $json.first_name + \" at \" + $json.company + \": \" + $json.reply }) }}",
+        "options": {}
+      },
+      "id": "slack-interested",
+      "name": "Slack: interested",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -250
+      ],
+      "notes": "Posts the name, company and reply to a Slack Incoming Webhook (paste your URL).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "authentication": "serviceKey",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "firstName": "={{ $json.first_name }}",
+          "companyName": "={{ $json.company }}"
+        }
+      },
+      "id": "hubspot",
+      "name": "HubSpot: create contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        -100
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Creates or updates the HubSpot contact matched on email. On Error: Continue, so it never blocks the Sheet or Slack.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "PASTE_YOUR_SLACK_WEBHOOK_URL_HERE",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: \"Reply needs review from \" + $json.first_name + \" at \" + $json.company + \": \" + $json.reply + \" (Reasons: \" + $json.reasons + \")\" }) }}",
+        "options": {}
+      },
+      "id": "slack-review",
+      "name": "Slack: needs review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        250
+      ],
+      "notes": "Posts the name, company, reply and reasons to a Slack Incoming Webhook (paste your URL).",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Classify reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify reply": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Interested tab",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack: interested",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HubSpot: create contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suppression tab",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review tab",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack: needs review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
