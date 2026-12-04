@@ -2,7 +2,7 @@
 
 Status: draft for [INSERT SCREENSHOT 1: Whiteboard End-to-End System Diagram]. This is a Mermaid version. The Miro board "AURA GTM System" still shows the older outbound-only diagram (`diagrams/aura-gtm-system.svg`); it was not updated because the Miro connection needs sign-in in this session. Paste this into Miro or screenshot the rendered diagram from GitHub.
 
-Colors: green = built and live-verified, amber = built but not run, grey = planned, not built.
+Colors: green = built and live-verified, amber = built but not run, grey dashed box = planned, not built. Every arrow is a solid, active flow; dashes are used only for the planned box.
 
 ```mermaid
 flowchart TD
@@ -15,7 +15,7 @@ flowchart TD
         AU["Clay: Audience and Write to Audiences workflow<br/>Kenyan Banks and Insurers, Mid-Sized"]
         SEQ["Sequencer push<br/>Smartlead / Instantly + HeyReach<br/>built, never run"]
         CO --> PE --> AU
-        PE -.-> SEQ
+        PE --> SEQ
     end
 
     subgraph N8N["n8n Cloud: clay-to-sheet (Week 4)"]
@@ -55,14 +55,14 @@ flowchart TD
         BR --> UQ
     end
 
-    FB["Friday feedback loop, replies,<br/>60-day re-queue, suppression sync<br/>planned, not built"]
+    FB["PLANNED / NEXT STEPS (not built)<br/>send via a sending tool, reply handling in n8n, 60-day re-queue,<br/>suppression sync, Friday feedback loop into the Context OS,<br/>HubSpot Workflow 2 and the three reports"]
 
     CTX --> CO
-    PE -->|"one row per HTTP API call"| WH
+    PE -->|"one row per call"| WH
     AP --> GS
-    CTX --> CI
-    SEQ -.-> FB
-    FB -.-> CTX
+    CTX --> WH
+    CTX --> FM
+    FB ~~~ OUT
 
     classDef live fill:#d7f0dc,stroke:#2f7d3e,color:#111;
     classDef built fill:#fdf0c9,stroke:#b58a00,color:#111;
