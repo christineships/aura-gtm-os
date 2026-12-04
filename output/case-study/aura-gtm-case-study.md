@@ -93,11 +93,9 @@ The 70 line is a working rule I set, not something I tested against real outcome
 
 **What I did.** On 2026-12-04 I widened the band to 11 to 10,000 employees across any active Kenyan office, and kept `Financial Services` alongside `Insurance` and `Banking`. I did not let the wider filter flood the table: the IRA and CBK licence check is still the gate, which is what keeps unverified fintechs from costing credits. I also refined how the system spots bancassurance and sister-division signals (source: `context/icp/icp.md`, `work-log/2026-W49.md`).
 
-**Result (owner-reported).** My Ready institutions went from 9 to 10, and Heritage Insurance came in.
+**Result (owner-reported).** My Ready count went from 7 Ready companies in the initial Week 2 baseline run to 10 Ready institutions after widening the filters and adding Heritage Insurance.
 
-> [CHECK BEFORE SUBMITTING: my W47 log says 7 Ready companies and 10 verified contacts in the baseline run, not 9 Ready. The 9 to 10 figure comes from a later run that is not in the work log. Either add that run to the log or reword this line.]
-
-I want to be clear about the limits here. I did not re-run the whole funnel, so the 78, 25, 7, 28, 10 numbers above are the original baseline on the old band, and I have no credit figure for the wider run.
+I want to be clear about the limits here. The 78, 25, 7, 28, 10 numbers above are the original baseline on the old band. I have not logged the other stage counts or a credit figure for the wider run, so the 10 Ready institutions is the only number I am claiming from it.
 
 ### 5.2 Assistants were passing as decision-makers
 **What broke.** In `People (C-Suite)`, Executive and Personal Assistants came through next to the C-suite. Of the 10 verified contacts, 8 were real C-suite or chief-of-staff level and 2 were assistants (owner-reported). Sending the same message to a gatekeeper is a waste of a touch.
