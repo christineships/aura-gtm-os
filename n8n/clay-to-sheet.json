@@ -1,0 +1,369 @@
+{
+  "name": "AURA Clay to Sheet lead router",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clay-leads",
+        "authentication": "none",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "clay-leads",
+      "notes": "Receives one JSON object per call from the Clay People (C-Suite) table. Clay omits empty values. Fields are read from $json.body.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "first_name",
+              "name": "first_name",
+              "value": "={{ String($json.body?.first_name ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "last_name",
+              "name": "last_name",
+              "value": "={{ String($json.body?.last_name ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "job_title",
+              "name": "job_title",
+              "value": "={{ String($json.body?.job_title ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "company",
+              "name": "company",
+              "value": "={{ String($json.body?.company ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "name": "email",
+              "value": "={{ String($json.body?.email ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "linkedin_url",
+              "name": "linkedin_url",
+              "value": "={{ String($json.body?.linkedin_url ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "fit_score",
+              "name": "fit_score",
+              "value": "={{ String($json.body?.fit_score ?? '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "clean",
+      "name": "Clean Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        200
+      ],
+      "notes": "Missing or empty keys become empty strings. Any incoming route key is ignored.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "route",
+              "name": "route",
+              "value": "={{ (!$json.fit_score || !$json.email || !$json.company || !/^\\d+(\\.\\d+)?$/.test($json.fit_score) || Number($json.fit_score) > 100) ? 'review' : (Number($json.fit_score) >= 70 ? 'hot' : 'other') }}",
+              "type": "string"
+            },
+            {
+              "id": "reasons",
+              "name": "reasons",
+              "value": "={{ (() => { const miss = ['fit_score','email','company'].filter(k => !$json[k]); if (miss.length) return 'missing: ' + miss.join(', '); if (!/^\\d+(\\.\\d+)?$/.test($json.fit_score) || Number($json.fit_score) > 100) return 'score is not a number from 0 to 100'; return Number($json.fit_score) >= 70 ? 'score ' + $json.fit_score + ' is at or above 70' : 'score ' + $json.fit_score + ' is below 70'; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "route",
+      "name": "Set Route",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        200
+      ],
+      "notes": "review if fit_score, email or company is empty, or the score is not a number from 0 to 100. hot if score is 70 or more. Otherwise other. No guessing.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "AURA Kenya n8n Leads"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first_name": "={{ $json.first_name }}",
+            "last_name": "={{ $json.last_name }}",
+            "job_title": "={{ $json.job_title }}",
+            "company": "={{ $json.company }}",
+            "email": "={{ $json.email }}",
+            "linkedin_url": "={{ $json.linkedin_url }}",
+            "fit_score": "={{ $json.fit_score }}",
+            "route": "={{ $json.route }}",
+            "reasons": "={{ $json.reasons }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "sheet",
+      "name": "Append to Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        780,
+        200
+      ],
+      "notes": "Pick the sheet and the Google Sheets OAuth2 credential in the n8n UI after import. Appends every row, no dedupe.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "hot",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r-hot",
+                    "leftValue": "={{ $('Set Route').item.json.route }}",
+                    "rightValue": "hot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "other",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r-other",
+                    "leftValue": "={{ $('Set Route').item.json.route }}",
+                    "rightValue": "other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "review",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "r-review",
+                    "leftValue": "={{ $('Set Route').item.json.route }}",
+                    "rightValue": "review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch",
+      "name": "Route Split",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1040,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "end-hot",
+      "name": "Hot Lead",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        40
+      ],
+      "notes": "End of the hot route. Nothing is sent from here.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "end-other",
+      "name": "Other Lead",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        200
+      ],
+      "notes": "End of the other route. Nothing is sent from here.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "id": "end-review",
+      "name": "Needs Review",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        360
+      ],
+      "notes": "End of the review route. A person checks the row in the sheet.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clean Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Fields": {
+      "main": [
+        [
+          {
+            "node": "Set Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Route": {
+      "main": [
+        [
+          {
+            "node": "Append to Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Leads": {
+      "main": [
+        [
+          {
+            "node": "Route Split",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Split": {
+      "main": [
+        [
+          {
+            "node": "Hot Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Other Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

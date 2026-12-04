@@ -12,8 +12,9 @@ Kenyan businesses that have a base of customers, staff, drivers or riders and wa
 |---|---|---|
 | Industry (proven in Kenya) | Insurers (Old Mutual, SanlamAllianz, ICEA Lion); ride-hailing and delivery platforms (Uber, Glovo); mobility and vehicle rental (Greenwheels) | customers.md > Named customers in Kenya |
 | Industry (listed by AURA, no named Kenyan buyer) | Facility and property management, construction, alarm monitoring centres, telematics, security and guarding, consumer apps, handheld devices, employee wellness, medical insurer, ATM protection, financial services, lone worker | customers.md > Industries AURA targets; Not found list |
-| Size | Not published. Named accounts are insurers and platforms (INFERRED mid to large) | customers.md > Company sizes |
-| Geography | Kenya. AURA cites 40+ cities and towns and about 70% of major urban areas with full device tech. Nairobi and Mombasa were the launch cities | company.md > Markets and footprint |
+| Size | Not published. Named accounts are insurers and platforms (INFERRED mid to large). Outbound Clay filter, widened 2026-12-04 (owner-reported): 11 to 10,000 employees (bands `11-50` through `5,001-10,000`), up from 51 to 5,000, because credible IRA-licensed underwriters (the owner named Heritage, AAR, APA, Old Mutual, SanlamAllianz) fall outside the old band | customers.md > Company sizes; work-log/2026-W49.md |
+| Geography | Kenya, any active office (not HQ only), because several large underwriters have their HQ elsewhere (owner decision, 2026-11-20, restated 2026-12-04). AURA cites 40+ cities and towns and about 70% of major urban areas with full device tech. Nairobi and Mombasa were the launch cities | company.md > Markets and footprint |
+| Industry tags in the Clay filter | `Insurance`, `Banking` and `Financial Services` (kept, owner-reported: multi-line holding groups such as Britam and CIC use the `Financial Services` tag on LinkedIn). The broad tag alone returned 435 companies on 2026-11-20, so the licence checks stay the gate | work-log/2026-W47.md; work-log/2026-W49.md |
 | Business model | Has an end-user base to distribute to. Partner pays per user per month, and can offer the service free or as a paid value-added service | company.md > Pricing model |
 | Brand control | Wants end users to see the partner's brand, not AURA's | company.md > What they sell |
 
@@ -27,6 +28,18 @@ Kenyan businesses that have a base of customers, staff, drivers or riders and wa
 
 Order reflects evidence, not size: insurers and gig platforms have named Kenyan proof; the bank half of Tier 1A and all of Tier 2 do not.
 
+
+### Lead fit score (outbound, Clay `People (C-Suite)`)
+
+A deterministic `fit_score` column (0 to 100), added 2026-12-04 (owner-reported, formula lives in Clay). No AI is used.
+
+| Condition | `fit_score` |
+|---|---|
+| Verified C-suite or Director | 85 |
+| Executive or Personal Assistant (gatekeeper) | 35 |
+| `Work Email` or company data missing | blank |
+
+n8n reads it (`n8n/clay-to-sheet.json`): 70 or more routes to `hot`, below 70 to `other`, blank or invalid to `review`. The 70 cut-off is a working rule set for Week 4, not a tested threshold.
 
 ## Layer 2: Technographic
 

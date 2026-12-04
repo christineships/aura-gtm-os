@@ -12,9 +12,10 @@
 |---|---|---|
 | Context OS | Live | GitHub repo: `CLAUDE.md`, `.claude/skills/`, `context/`, `output/`, `work-log/`, `weekly-priorities/`. Notion is a read-only mirror. |
 | Clay, outbound | Built and run on a test list | Workbook `V1 - AURA - Multi-Line Insurers & Bancassurance`: 4 tables (`Exclusions`, `Licensed List`, `Companies`, `People`), `C1` to `C12` routing, `e1l1` and `dm1` copy variables, `Write to Audiences` workflow. Funnel `78 -> 25 -> 7 -> 28 -> 10`. Usage: 6.7 Data Credits (7 rounded), 57 Actions. Sequencer push was built but not run. |
+| Clay, outbound targeting update (2026-12-04, owner-reported) | Live in Clay | Filters widened to Kenya (any active office), `Insurance`, `Banking` and `Financial Services`, 11 to 10,000 employees. New deterministic `fit_score` column on `People (C-Suite)`: 85 verified C-suite or Director, 35 Executive or Personal Assistant, blank if email or company is missing. Details in `context/icp/icp.md`. |
 | Clay, inbound | Live, Auto-run on | Table `Demo Form: ICP Fit Check` (columns below). |
 | HubSpot | Live | `ICP fit` and `ICP reason` properties, `KES`, `AURA Kenya Inbound` pipeline, `Needs review: inbound ICP` segment, `AURA Kenya Demo Request` form, `Workflow 1: Demo request -> MQL`. |
-| n8n | Drafted, not imported or tested | `n8n/aura-replies.json` (reply routing). `n8n-mcp` is configured in docs-only mode and needs Node.js to start. |
+| n8n | Drafted, not imported or tested | `n8n/clay-to-sheet.json` (Week 4 scope: Clay `fit_score` rows to Google Sheet, routed `hot`, `other` or `review`; see `n8n/wireframe.md`). `n8n/aura-replies.json` (reply routing) is parked until a sending tool is live. `n8n-mcp` is configured in docs-only mode and needs Node.js to start. |
 
 Tools named in the node tables below that are not in this list (Smartlead, Instantly, HeyReach, Apollo, Prospeo, LeadMagic, ZeroBounce, Expandi) are planned or illustrative. None is documented as live. Real funnel and usage figures are in `work-log/2026-W47.md`; this week's tracking is in `work-log/2026-W49.md`.
 
@@ -130,7 +131,7 @@ Exact column headers, in order: `Webhook`, `Email`, `Hubspot Record ID`, `Compan
 
 - HubSpot sends `hs_object_id` and `email` to the table's webhook. Clay enriches the company, sets `ICP Fit` and `ICP Reason`, and `HubSpot: Update Object` writes both back to the contact (verified green).
 - `ICP Fit` accepts ISO country codes (`KE`, `NG`, `GH`).
-- The live tests are consistent with the plan's rule: Kenya, 51 to 5,000 employees (the same band as the outbound filters). The exact `ICP Fit` formula is in Clay, not in this repo.
+- The live tests are consistent with the plan's rule: Kenya, 51 to 5,000 employees. The outbound Clay filters were widened on 2026-12-04 to 11 to 10,000 employees; no change to the inbound `ICP Fit` rule has been reported, so it stays at 51 to 5,000 until the owner says otherwise. The exact `ICP Fit` formula is in Clay, not in this repo.
 
 ### Workflow 1: Demo request -> MQL
 

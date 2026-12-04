@@ -40,6 +40,7 @@ AURA is a B2B emergency response platform, founded in 2017, that lets businesses
 - `knowledge-base/learnings/`: what worked and what did not. Read before repeating an approach.
 - `meetings/`: meeting notes. Read for decisions and open actions.
 - `output/campaigns/`: finished campaign assets. Write deliverables here.
+- `n8n/`: n8n workflow JSON drafts and `n8n/CLAUDE.md` (rules). Read before building any workflow.
 - `tools/`: scripts and tool notes. Read before building something that may exist.
 - `weekly-priorities/`: one file per ISO week. Read at the start of every session.
 - `work-log/`: one file per ISO week. Write to it after every change.
