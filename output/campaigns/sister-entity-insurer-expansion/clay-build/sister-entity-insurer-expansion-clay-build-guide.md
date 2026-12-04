@@ -188,9 +188,9 @@ These come straight from spec section 2. Run it as **two segments**, insurance a
 
 | Filter | Set it to | Why |
 |---|---|---|
-| **Company location: country** | Kenya | Spec: Kenya. The filter matches **any Kenyan office**, not just the head office. That is intended (owner decision 2026-11-20): many large underwriters have their head office in South Africa. |
-| **Industry** | Segment 1: Insurance. Segment 2: Banking (may also be listed as "Financial Services"; pick the closest labels) | Insurer track and CBK bank track |
-| **Company size** | 51-200 · 201-500 · 501-1,000 · 1,001-5,000 | Spec says 51 to 5,000 employees (an INFERRED starting band). Clay's size buckets start at 51-200, so this is an exact match. |
+| **Company location: country** | Kenya | Spec: Kenya. The filter matches **any active office in Kenya**, not just the head office. That is intended (owner decision 2026-11-20, restated 2026-12-04): many large underwriters have their head office elsewhere, for example South Africa. |
+| **Industry** | Segment 1: Insurance. Segment 2: Banking. Also keep **Financial Services** (updated 2026-12-04) | Insurer track and CBK bank track. Multi-line holding groups use the `Financial Services` tag on LinkedIn. The licence checks stay the gate. |
+| **Company size** | 11-50 · 51-200 · 201-500 · 501-1,000 · 1,001-5,000 · 5,001-10,000 | Spec says 11 to 10,000 employees (widened 2026-12-04 from 51 to 5,000; still an INFERRED starting band). The Week 2 baseline run (78, 25, 7, 28, 10) used 51 to 5,000 and is not re-run. These bucket names match Clay's size filter as the owner set it; check them in the live filter. |
 
 ### 2.3 Check the numbers before importing
 
@@ -302,11 +302,11 @@ In `Companies`:
 
 | Column | Plain English for the AI helper | Formula |
 |---|---|---|
-| `Size In Band?` | True if Employees is between 51 and 5,000 | `Number({{Employees}}) >= 51 && Number({{Employees}}) <= 5000` |
+| `Size In Band?` | True if Employees is between 11 and 10,000 | `Number({{Employees}}) >= 11 && Number({{Employees}}) <= 10000` |
 
 > Why this check again if the search already filtered size: the search matches Clay's size buckets, and a company can have changed since. This formula uses the enriched number. A blank `Employees` gives false (dropped), so read those rows.
 
-> `HQ Country` is for you to read only. Any Kenyan office is fine (owner decision 2026-11-20), so a group headquartered in South Africa with a Kenyan office stays in. It does not feed `Pass`.
+> `HQ Country` is for you to read only. Any active office in Kenya is fine (owner decision 2026-11-20), so a group headquartered elsewhere, for example South Africa, with a Kenyan office stays in. It does not feed `Pass`.
 
 ### 4.3 Optional: broker check for blank categories (AI)
 
